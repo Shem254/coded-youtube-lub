@@ -1,85 +1,11 @@
-const canvas = document.getElementById('scene');
-const ctx = canvas.getContext('2d');
-let t = 0;
-let audioCtx, isPlaying = false;
-
-// --- AUDIO ENGINE: Programmed Beat ---
-function startMusic() {
-  if (isPlaying) return;
-  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  isPlaying = true;
-  // Bass + Hi-hat loop, coded
-  let beat = 0;
-  setInterval(() => {
-    if (!isPlaying) return;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.value = beat % 4 === 0 ? 55 : 82; // bass
-    gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-    beat++;
-  }, 400);
-}
-
-// --- VIDEO ENGINE: Draw The House Scene ---
-function draw() {
-  t += 0.02;
-  // Room wall
-  ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0,0,1280,720);
-  // Window with sunset
-  ctx.fillStyle = '#ff9a3c'; ctx.fillRect(900, 80, 280, 220);
-  ctx.fillStyle = '#ffe66d'; ctx.beginPath(); ctx.arc(1040, 200, 50 + Math.sin(t)*5, 0, Math.PI*2); ctx.fill();
-  // Floor
-  ctx.fillStyle = '#2d2d2d'; ctx.fillRect(0,500,1280,220);
-  // Couch
-  ctx.fillStyle = '#333'; ctx.fillRect(200,380,500,180);
-  // ME - coded character, head bobbing to beat
-  const bob = Math.sin(t*3) * 8;
-  // Body
-  ctx.fillStyle = '#111'; ctx.fillRect(380, 280+bob, 140, 180);
-  // Head
-  ctx.fillStyle = '#c68642'; ctx.beginPath(); ctx.arc(450, 240+bob, 60, 0, Math.PI*2); ctx.fill();
-  // Headphones
-  ctx.fillStyle = '#000'; ctx.fillRect(385, 210+bob, 20, 70); ctx.fillRect(495, 210+bob, 20, 70);
-  ctx.fillRect(380, 200+bob, 140, 20);
-  // Speaker with pulsing rings
-  ctx.fillStyle = '#000'; ctx.fillRect(800, 400, 120, 160);
-  ctx.strokeStyle = '#ff2d55'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.arc(860, 480, 30 + Math.sin(t*5)*15, 0, Math.PI*2); ctx.stroke();
-  // Music notes floating
-  ctx.fillStyle = '#fff'; ctx.font = '40px Arial';
-  ctx.fillText('♪', 600 + Math.sin(t)*20, 200 - (t*20 % 200));
-  ctx.fillText('♫', 700 + Math.cos(t)*20, 250 - (t*15 % 200));
-  // Title text
-  ctx.fillStyle = 'white'; ctx.font = 'bold 36px Arial';
-  ctx.fillText('ME INSIDE MY HOUSE', 60, 80);
-  ctx.font = '20px Arial'; ctx.fillStyle = '#ff2d55';
-  ctx.fillText('LISTENING TO MUSIC | 100% CODED', 60, 115);
-
-  requestAnimationFrame(draw);
-}
-draw();
-
-document.getElementById('playBtn').onclick = startMusic;
-document.getElementById('saveImageBtn').onclick = () => {
-  const link = document.createElement('a');
-  link.download = 'thumbnail-coded-life-ep01.png';
-  link.href = canvas.toDataURL('image/png');
-  link.click();
-};
-document.getElementById('recordBtn').onclick = () => {
-  const stream = canvas.captureStream(30);
-  const rec = new MediaRecorder(stream, { mimeType: 'video/webm' });
-  const chunks = [];
-  rec.ondataavailable = e => chunks.push(e.data);
-  rec.onstop = () => {
-    const blob = new Blob(chunks, { type: 'video/webm' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = 'ep01-coded-video.webm'; a.click();
-  };
-  rec.start(); startMusic();
-  setTimeout(() => rec.stop(), 10000); // 10 sec video
-};
+cat > app.js << 'EOF'
+const canvas=document.getElementById('stage'),ctx=canvas.getContext('2d'),preview=document.getElementById('preview'),playBtn=document.getElementById('playBtn'),thumbBtn=document.getElementById('thumbBtn'),recBtn=document.getElementById('recBtn'),dlBtn=document.getElementById('dlBtn'),clock=document.getElementById('clock'),status=document.getElementById('status');
+let playing=true,t=0,recorder=null,chunks=[],blob=null;
+function drawPerson(x,y,s,time){const bob=Math.sin(time*2)*4;ctx.fillStyle='#111';ctx.fillRect(x-45*s,y-130*s+bob,90*s,150*s);ctx.fillStyle='#e89a5a';ctx.beginPath();ctx.arc(x,y-160*s+bob,38*s,0,Math.PI*2);ctx.fill();ctx.fillStyle='#000';ctx.fillRect(x-55*s,y-195*s+bob,110*s,18*s);ctx.fillRect(x-58*s,y-185*s+bob,18*s,40*s);ctx.fillRect(x+40*s,y-185*s+bob,18*s,40*s);}
+function drawRoom(time){ctx.fillStyle='#14142b';ctx.fillRect(0,0,1280,520);ctx.fillStyle='#3a3a3a';ctx.fillRect(0,520,1280,200);ctx.fillStyle='#ff9a3d';ctx.fillRect(820,0,360,220);ctx.fillStyle='#ffe66d';ctx.beginPath();ctx.arc(1000,110,70,0,Math.PI*2);ctx.fill();ctx.fillStyle='#444';ctx.fillRect(80,380,560,180);const p=1+Math.sin(time*6)*0.08;ctx.fillStyle='#000';ctx.fillRect(760,380,140,180);ctx.strokeStyle='#ff2d55';ctx.lineWidth=6;ctx.beginPath();ctx.arc(830,470,28*p,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 48px Arial';ctx.fillText('♫',420,120+Math.sin(time*3)*12);ctx.fillText('♪',620,140-Math.sin(time*2)*10);ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,640,1280,80);ctx.fillStyle='#fff';ctx.font='bold 28px Arial';ctx.fillText('CODED LIFE EP01 - Me inside my house, listening to music',24,690);}
+function loop(){requestAnimationFrame(loop);if(!playing)return;t+=0.016;clock.textContent='00:'+String(Math.floor(t%60)).padStart(2,'0');drawRoom(t);drawPerson(300,520,1.6,t);}loop();
+playBtn.onclick=()=>{playing=!playing;playBtn.textContent=playing?'⏸ PAUSE':'▶ PLAY';};
+thumbBtn.onclick=()=>{const a=document.createElement('a');a.download='coded-life-ep01-thumbnail.png';a.href=canvas.toDataURL('image/png');a.click();status.textContent='Thumbnail saved!';};
+recBtn.onclick=()=>{if(recorder&&recorder.state==='recording'){recorder.stop();recBtn.textContent='● RECORD VIDEO';status.textContent='Processing video...';return;}const stream=canvas.captureStream(30);chunks=[];recorder=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp9'});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};recorder.onstop=()=>{blob=new Blob(chunks,{type:'video/webm'});preview.src=URL.createObjectURL(blob);preview.style.display='block';canvas.style.display='none';dlBtn.style.display='inline-block';status.textContent='VIDEO MUTATED! Real video file created. Download it and upload to YouTube.';};recorder.start();playing=true;recBtn.textContent='■ STOP RECORDING';status.textContent='Recording... Let it play 20 sec then STOP.';};
+dlBtn.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='coded-life-ep01-real-video.webm';a.click();};
+EOF
