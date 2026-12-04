@@ -1,0 +1,5 @@
+body { background:#0a0a0a; display:flex; justify-content:center; font-family: sans-serif; }
+#stage { text-align:center; }
+canvas { border:3px solid #222; border-radius:12px; background:#111; }
+button { padding:12px 18px; margin:10px 5px; background:#ff2d55; color:white; border:none; border-radius:20px; cursor:pointer; font-weight:bold; }
+#caption { color:#aaa; }
