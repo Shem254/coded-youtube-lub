@@ -1,19 +1,9 @@
+cat > index.html << 'EOF'
 <!DOCTYPE html>
-<html>
-<head>
-  <title>EP01 - Me Listening To Music</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div id="stage">
-    <canvas id="scene" width="1280" height="720"></canvas>
-    <div id="controls">
-      <button id="playBtn">▶ PLAY CODED VIDEO</button>
-      <button id="saveImageBtn">📸 SAVE THUMBNAIL</button>
-      <button id="recordBtn">⏺ RECORD VIDEO</button>
-    </div>
-    <p id="caption">CODED LIFE EP01 - Me inside my house, listening to music. No camera. Only code.</p>
-  </div>
-  <script src="app.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CODED LIFE EP01</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="wrap"><div class="top"><span>● CODED LIFE</span><span>EP01 • NO CAMERA • ONLY CODE</span><span id="clock">00:00</span></div>
+<canvas id="stage" width="1280" height="720"></canvas>
+<video id="preview" controls playsinline style="display:none"></video>
+<div class="controls"><button id="playBtn" class="btn pink">▶ PLAY</button><button id="thumbBtn" class="btn pink">📸 THUMBNAIL</button><button id="recBtn" class="btn pink">● RECORD VIDEO</button><button id="dlBtn" class="btn ghost" style="display:none">⬇ DOWNLOAD VIDEO</button></div>
+<p class="cap">CODED LIFE EP01 - Me inside my house, listening to music. No camera. Only code.</p><p id="status" class="status">Ready. PLAY = motion. RECORD = real video file.</p></div><script src="app.js"></script></body></html>
+EOF
